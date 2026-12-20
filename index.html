@@ -262,18 +262,24 @@
 
   <script>
     (function () {
-      // Optional: paste your App Store Connect Provider Token (pt) from Analytics -> Campaigns to enable iOS ct= attribution.
-      var ASC_PROVIDER_TOKEN = '';
+      // Apple App Store Connect Campaign Provider Token (pt) for iOS ct= attribution.
+      var ASC_PROVIDER_TOKEN = '129265378';
 
       var params = new URLSearchParams(window.location.search);
       var code = (params.get('c') || '').trim().toUpperCase();
       var title = (params.get('t') || '').trim();
       var targetTime = (params.get('s') || '').trim();
-      var rawSrc = (params.get('src') || params.get('utm_source') || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-      var rawCamp = (params.get('ct') || params.get('utm_campaign') || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
       var ua = navigator.userAgent || '';
       var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var isAndroid = /Android/i.test(ua);
+
+      var clickSrc = params.get('ttclid') ? 'tiktok' : params.get('fbclid') ? 'facebook' : params.get('gclid') ? 'google' : '';
+      var inAppSrc = /Instagram/i.test(ua) ? 'instagram'
+        : /BytedanceWebview|musical_ly|TikTok/i.test(ua) ? 'tiktok'
+        : /FBAN|FBAV/i.test(ua) ? 'facebook'
+        : /WhatsApp/i.test(ua) ? 'whatsapp' : '';
+      var rawSrc = (params.get('src') || params.get('utm_source') || clickSrc || inAppSrc || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      var rawCamp = (params.get('ct') || params.get('utm_campaign') || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
 
       var isCoop = code.indexOf('ORTAK-') === 0;
       var isDuel = code.indexOf('DUEL-') === 0;
